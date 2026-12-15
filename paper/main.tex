@@ -1,0 +1,389 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=28mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.95]{inconsolata}
+\usepackage{microtype,booktabs,fancyhdr,xcolor}
+\usepackage{titlesec}
+\usepackage{xurl}
+\definecolor{pine}{HTML}{09605B}
+\definecolor{ink}{HTML}{152B3C}
+\usepackage[unicode,colorlinks=true,linkcolor=pine,citecolor=pine,urlcolor=pine,
+ pdfauthor={},pdftitle={The sharp spacing exponent for progressions of powerful numbers},
+ pdfsubject={Number theory. Research manuscript with Lean 4 companion.}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape\color{ink}Progressions of powerful numbers}
+\fancyhead[R]{\small\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{.3pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection.}{.55em}{}
+\titlespacing{\section}{0pt}{14pt plus 2pt minus 2pt}{6pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ABC}{\textup{(ABC)}}
+\newcommand{\pairs}{\mathcal P}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\repo}{https://github.com/hhaa0716/powerful-progressions}
+\newcommand{\oairev}{d8a83e95f2784780115951f4e26343f0de305676}
+\newcommand{\oaipdf}[2]{\href{https://github.com/openai/math/blob/\oairev/preprints/#1/paper.pdf}{#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\DeclareMathOperator{\rad}{rad}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\LARGE\bfseries\color{ink} The sharp spacing exponent for\\[3pt]
+progressions of powerful numbers\par}
+\vspace{9pt}
+{\small Research manuscript \enspace$\cdot$\enspace 15 December 2026}
+\end{center}
+\begin{abstract}
+For a fixed integer $m\ge4$, how small can the common difference $d$
+of an $m$-term progression of powerful numbers be relative to its first
+term $N$? We prove that the lower limit of $\log d/\log N$ as $N\to\infty$ is
+$(2m-4)/(2m-3)$. The lower bound uses the classical $abc$ inequality.
+The key is to apply a radical estimate of Bajpai, Bennett and Chan
+once to a product, so that the common factor is counted only once.
+The same exponent holds for any fixed set of $m$ distinct nonnegative
+offsets containing zero. At this exponent, $d/\gcd(N,d)=N^{o(1)}$.
+The accompanying Lean proof includes the $abc$ input.
+
+\smallskip
+\noindent\textit{MSC 2020.} Primary 11B25. Secondary 11N25, 11D75.\\
+\textit{Keywords.} Powerful numbers, arithmetic progressions, radical, $abc$ inequality.
+\end{abstract}
+
+\section{The spacing problem}\label{sec:problem}
+An integer $n\ge1$ is \emph{powerful}, or \emph{squarefull}, if $p^2\mid n$
+for every prime $p\mid n$. Fix $m\ge4$. Consider progressions
+\[
+                     N,\ N+d,\ \ldots,\ N+(m-1)d
+\]
+of powerful numbers with $N,d$ positive integers. We allow common factors
+and impose no restriction on the integers between the terms.
+Following Chan \cite[p.~3]{Chan}, call $r\in(0,1)$ \emph{admissible}
+if some $B>0$ satisfies $d\le BN^r$ for infinitely many distinct
+pairs $(N,d)$ of this kind. Write $\theta_m$ for the infimum of the
+admissible exponents.
+
+Chan \cite[Theorem~8]{Chan} obtained $\theta_4\le4/5$ and asked
+how far one could narrow the ranges for $m\ge4$. Bajpai, Bennett and
+Chan \cite[Proposition~6.1]{BBC} obtained
+\begin{equation}\label{eq:old}
+       \frac{3m-6}{4m-6}\le\theta_m\le\frac{2m-4}{2m-3}.
+\end{equation}
+Only the lower bound in \eqref{eq:old} uses $abc$. Their upper bound
+even saves a power of $\log N$. We show that its exponent of $N$ is sharp.
+
+\begin{theorem}\label{thm:main}
+For every $m\ge4$ the admissible exponents form the interval
+\[
+       [\alpha_m,1),\qquad
+       \alpha_m=\frac{2m-4}{2m-3}.
+\]
+In particular, $\theta_4=4/5$, $\theta_5=6/7$ and $\theta_6=8/9$.
+\end{theorem}
+
+\noindent\textbf{Arithmetic input.}
+Write $\rad(u)=\prod_{p\mid u}p$, with $\rad(1)=1$. The sole deep
+input to the lower bound is the classical $abc$ inequality. For every
+$\eta>0$ and all coprime positive integers $x,y$ we have
+\begin{equation}\tag{ABC}\label{eq:abc}
+          x+y\ll_{\eta}\rad\bigl(xy(x+y)\bigr)^{1+\eta}.
+\end{equation}
+We use \cite[Theorem~A]{OAIabc} only in this classical form.
+The proof below also reads as an implication from \ABC{} alone.
+Appendix~\ref{sec:lean} explains how the Lean development supplies
+this input from the public proof in \cite{OAIlean}.
+
+The proof retains the dependence on $g=\gcd(N,d)$. For example,
+when $m=4$ and $d\le N$ we obtain $N^{4-\eps}\ll_\eps d^4g$.
+The estimate $g\le d$ gives the sharp exponent, while keeping $g$
+reveals a necessary condition on sequences approaching it.
+
+\newpage
+\section{A bound that retains the common divisor}\label{sec:bound}
+Let $S\subset\Z_{\ge0}$ be finite, with $0\in S$ and $|S|=m\ge4$.
+Write $\pairs_S$ for the set of positive integer pairs $(N,d)$ for which
+$N+sd$ is powerful for every $s\in S$. Keep $S$ fixed throughout.
+Set
+\[
+       A=2m-4,\qquad g=\gcd(N,d),\qquad a=N/g,\quad b=d/g.
+\]
+Thus $(a,b)=1$. When $S$ has gaps, $g$ need not be the greatest common
+divisor of all the displayed terms.
+
+\begin{proposition}\label{prop:spacing}
+For every $\eps>0$ and every $(N,d)\in\pairs_S$ with $d\le N$,
+\begin{equation}\label{eq:spacing}
+           N^{A-\eps}\ll_{S,\eps} d^4g^{A-3}
+                         =\frac{d^{A+1}}{b^{A-3}} .
+\end{equation}
+\end{proposition}
+
+The dependence on $g$ matters. For instance, when $m=4$ the right
+side is $d^4g$ instead of the coarser $d^5$. We first isolate the
+elementary estimate that produces this dependence.
+
+\begin{lemma}\label{lem:local}
+Put $F=\prod_{s\in S}(a+sb)$. If $(N,d)\in\pairs_S$, then
+\begin{equation}\label{eq:rad}
+                     \rad(F)^4\mid g F^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $p^2\mid F$, then $p^4\mid F^2$. Suppose $p\parallel F$.
+Exactly one factor $a+sb$ contains $p$, to exponent one.
+Since $g(a+sb)$ is powerful, $p\mid g$. Choose another factor
+$a+tb$. It is prime to $p$, so the powerful integer $g(a+tb)$
+forces $p^2\mid g$. This gives $p^4\mid gF^2$ for every prime
+dividing $F$, as required.
+\end{proof}
+
+For consecutive offsets, the numerical bound implied by \eqref{eq:rad}
+also follows immediately from \cite[Lemma~2.1]{BBC}.
+In that case $g=\gcd(N,N+d)$ is powerful. So is $gF$, since a prime
+dividing $F$ but not $g$ must occur at least twice in one reduced
+factor. Taking $n=gF$ and $t=g$ in that lemma gives
+\[
+        \rad(F)\le (gF)^{1/2}g^{-1/4}=F^{1/2}g^{1/4}.
+\]
+Applying the lemma separately to each term, as in
+\cite[eq.~(4.3)]{BBC}, would give $F^{1/2}g^{m/4}$. The authors
+improve that estimate in their equation~(4.6). The single application
+above accounts for the entire common factor with one power $g^{1/4}$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:spacing}]
+We use the binary form consequence of \ABC{} recorded by Granville
+\cite[Theorem~5]{Granville}, who credits Elkies and Langevin.
+For a fixed homogeneous $G\in\Z[X,Y]$ of degree $r$ with no repeated
+linear factor over $\overline{\mathbb Q}$, it gives
+\begin{equation}\label{eq:height}
+        \max(a,b)^{r-2-\eta}\ll_{G,\eta}\rad(|G(a,b)|)
+\end{equation}
+for $\eta>0$, coprime positive $a,b$ and $G(a,b)\ne0$.
+Apply this to $G(X,Y)=Y\prod_{s\in S}(X+sY)$, of degree $m+1$.
+Since $b\le a$, we have $F\ll_S a^m$. Taking $\eta=\eps/4$ gives
+\[
+ a^{m-1-\eps/4}\ll_{S,\eps}\rad(bF)
+ \le b\rad(F)\le b F^{1/2}g^{1/4}\ll_S b a^{m/2}g^{1/4}.
+\]
+Raise to the fourth power and cancel $a^{2m}$. This yields
+$a^{A-\eps}\ll_{S,\eps} b^4g$. Multiplying by $g^{A-\eps}$
+gives \eqref{eq:spacing}, since $g^{-\eps}\le1$.
+\end{proof}
+
+\paragraph{Relation to three-term estimates.}
+For three terms the same calculation gives $A=2$, so $A-3<0$
+and replacing $g$ by $d$ in \eqref{eq:spacing} would reverse the comparison. Chan
+\cite[Theorem~7]{Chan} obtains $\theta_3=1/2$ under \ABC.
+Two recent preprints contain close precedents for Lemma~\ref{lem:local}.
+In our notation for three consecutive offsets, Koch
+\cite[Lemma~2]{Koch} proves that $E=gF/\rad(F)^2$ is an integer
+and $g\mid E^2$, which gives \eqref{eq:rad}.
+The proof of \cite[Corollary~15.15]{OAIemw} also bounds the product
+of primes occurring to exponent one in the reduced terms by
+$\rad(g)\le\sqrt{g}$. The point here is that the cost $g^{1/4}$
+in the radical bound stays fixed as the number of offsets grows.
+Combined with \eqref{eq:height}, this gives the matching lower
+bound for every $m\ge4$.
+
+\newpage
+\section{Sharpness and near equality}\label{sec:sharp}
+\begin{theorem}\label{thm:shape}
+For each fixed $S$ as in Section~\ref{sec:bound},
+\begin{equation}\label{eq:lim}
+ \liminf_{\substack{(N,d)\in\pairs_S\\N\to\infty}}
+     \frac{\log d}{\log N}=\alpha_m .
+\end{equation}
+There is a constant $B_S>0$ such that $d\le B_S N^{\alpha_m}$
+for members of $\pairs_S$ with arbitrarily large $N$.
+\end{theorem}
+\begin{proof}
+Since $A\ge4$ and $g\le d$, \eqref{eq:spacing} yields
+$N^{A-\eps}\ll_{S,\eps}d^{A+1}$ when $d\le N$. The same bound
+is immediate for $d>N$. As $\alpha_m=A/(A+1)$, for every $\delta>0$
+we obtain $d\ge N^{\alpha_m-\delta}$ for all sufficiently large $N$.
+Here one may take $\eps=(A+1)\delta/2$ and absorb the constant in
+$N^{\delta/2}$.
+
+For the reverse bound, fix $t\in S\setminus\{0\}$. McDaniel
+\cite[Theorem~3]{McDaniel} supplies infinitely many pairs of powerful
+positive integers $u,u+t$. Put
+\begin{equation}\label{eq:construction}
+          d=\left(\prod_{s\in S\setminus\{0,t\}}(u+s)\right)^2,
+          \qquad N=du .
+\end{equation}
+For $s=0,t$ the product $d(u+s)$ is powerful because $d$ is a square.
+For all other $s\in S$ every prime in $u+s$ occurs at least twice in
+$d$. Thus $(N,d)\in\pairs_S$, and $N$ is unbounded. There are $m-2$
+factors inside the square, so $d\ll_S u^A$. Hence
+$d^{A+1}\ll_S(du)^A=N^A$. This gives the asserted constant and the
+reverse inequality in \eqref{eq:lim}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $S=\{0,1,\ldots,m-1\}$. The construction works at $\alpha_m$,
+and hence for all larger exponents in $(0,1)$. If $r<\alpha_m$,
+choose $0<\delta<\alpha_m-r$. For any fixed $B$, the lower bound just
+proved forces $N$ to be bounded when $d\le BN^r$. Then $d$ is bounded
+as well, leaving only finitely many pairs.
+\end{proof}
+
+\begin{corollary}\label{cor:gcd}
+Along any sequence in $\pairs_S$ with $N\to\infty$ and
+$\log d/\log N\to\alpha_m$,
+\[
+       \frac{\log\gcd(N,d)}{\log N}\longrightarrow\alpha_m,
+       \qquad \frac{d}{\gcd(N,d)}=N^{o(1)} .
+\]
+\end{corollary}
+\begin{proof}
+Eventually $d\le N$ since $\alpha_m<1$. Take logarithms in
+\eqref{eq:spacing}, divide by $\log N$ and use $b\ge1$ to obtain
+\[
+       0\le(A-3)\limsup\frac{\log b}{\log N}
+       \le (A+1)\alpha_m-A+\eps=\eps .
+\]
+Let $\eps$ decrease to zero and use $A-3>0$ and $g=d/b$.
+\end{proof}
+
+\paragraph{The four-term case.}
+For $S=\{0,1,2,3\}$ the argument reduces to
+\[
+           N^{4-\eps}\ll_\eps d^4\gcd(N,d)\le d^5
+           \qquad (d\le N).
+\]
+Thus if $d=N^{4/5+o(1)}$, then $\gcd(N,d)=N^{4/5+o(1)}$.
+This is compatible with the existence of infinitely many primitive
+four-term progressions \cite[Theorem~1.2]{BBC}. For those progressions
+the same estimate forces $d\ge N^{1-o(1)}$. See also
+\cite[\S5]{BW} for examples with small common divisors.
+
+\paragraph{The endpoint.}
+For consecutive offsets, Bajpai, Bennett and Chan
+\cite[Theorem~6.2]{BBC} constructed infinitely many progressions with
+\[
+        d\ll_m N^{\alpha_m}(\log N)^{-2/(2m-3)}.
+\]
+Consequently no positive constant $c_m$ can give
+$d\ge c_m N^{\alpha_m}$ for all sufficiently large first terms.
+The loss in the exponent in our lower bound is essential in this sense.
+
+\newpage
+\appendix
+\section{Lean verification}\label{sec:lean}
+The \href{\repo}{companion repository} contains the Lean sources,
+the dependency manifest and the check log. The mathematical reduction
+can be checked on its own, with \ABC{} as an explicit argument, by
+importing \lean{Sharp.Patterns}. The file \lean{Sharp/Bridge.lean}
+identifies the local statement of \ABC{} with the upstream statement
+by definitional equality. It then applies
+\lean{Rational.reduction} to \lean{finite_obstruction}
+in the namespace \lean{OAI.NumberTheory.ABC} \cite{OAIlean}.
+The resulting \lean{Sharp.abc_verified} supplies the premise.
+None of the final statements below takes an $abc$ or height hypothesis.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Mathematical statement & Declaration in the namespace \lean{Sharp} \\
+\midrule
+Theorem~\ref{thm:main}, admissibility & \lean{exact_admissible}, \lean{elementary}\\
+Progressions, quantitative bounds & \lean{exact_rates}\\
+Proposition~\ref{prop:spacing}, logarithmic form & \lean{exact_pattern_spacing}\\
+Theorem~\ref{thm:shape}, lower limit & \lean{exact_pattern}\\
+Corollary~\ref{cor:gcd}, limit for the gcd & \lean{exact_pattern_near}\\
+Four consecutive offsets & \lean{four_terms}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The declaration \lean{elementary} spells out the infimum using
+prime divisibility and an infinite set of positive pairs. The constant
+is quantified outside that set. For \eqref{eq:lim}, the code takes
+the supremum over $T\in\NN$ of the infimum of the ratios with
+$N>T+1$. This excludes $\log N=0$. The lemma \lean{shape_upper}
+gives the endpoint estimate in logarithmic form for arbitrarily
+large $N$. The code proves the gcd limit directly. The assertion
+about $b$ follows by subtracting logarithms.
+
+\paragraph{How the proofs differ.}
+The formal proof establishes the special case of \eqref{eq:height}
+that it needs. It uses the odd and even binomial products of
+Shorey and Tijdeman \cite[Lemma~8.1]{ST} and
+Bajpai, Bennett and Chan \cite[Lemma~3.1]{BBC}. Starting with
+$U_0=X+1$, $V_0=X$, it iterates
+\[
+       U_{j+1}(X)=U_j(X)V_j(X+1),\qquad
+       V_{j+1}(X)=V_j(X)U_j(X+1).
+\]
+The difference has degree at most $2^j-j-1$ by leading-term
+cancellation. The same recursion occurs in Prizmic's Lean treatment
+of consecutive products \cite{Prizmic}.
+
+For a block of $j+2$ offsets, let $D=2^j$, $u=b^DU_j(a/b)$ and
+$v=b^DV_j(a/b)$. Each product has $D$ factors of the form $a+ib$,
+with $0\le i\le j+1$. Their offsets have opposite parities across
+the two products. Since $\gcd(a+ib,a+kb)$ divides $|i-k|$ for $i\ne k$,
+the common divisor $h=\gcd(u,v)$ is bounded in terms of $j$. The degree
+estimate gives $|u-v|=b^{j+1}e$ for an integer $0\le e\ll_j a^{D-j-1}$.
+If $u=v$ then $a^D\le h$. Otherwise, apply \ABC{} to the smaller
+product and the difference after dividing both by $h$. With
+$F_j=\prod_{i=0}^{j+1}(a+ib)$, this gives
+\[
+ a^D\le\max(u,v)\ll_{j,\eta}
+        \bigl(\rad(bF_j)\,a^{D-j-1}\bigr)^{1+\eta}.
+\]
+Taking $\eta=\eps/D$ gives $\rad(bF_j)\gg_{j,\eps}a^{j+1-\eps}$.
+For a general $S$, start with the block through $\max S$. Each
+omitted offset costs at most $\log a+O_S(1)$ in the logarithmic bound.
+
+For the construction, the code avoids invoking McDaniel's theorem.
+With $L=t(t+1)$, it starts at $(x,y)=(t,1)$ and multiplies
+$x+y\sqrt L$ repeatedly by $2t+1+2\sqrt L$. This preserves
+$x^2+t=Ly^2$. In \eqref{eq:construction} it takes $u=x^2$ and
+inserts $L$ inside the square defining $d$. The extra factor
+ensures that $d(u+t)$ is powerful. The growth exponent is unchanged.
+
+\paragraph{Scope of the checks.}
+The project uses Lean 4.34.1 and Mathlib revision
+\texttt{d13f23b723b8}. We compiled the 506 upstream source modules
+needed for \ABC{} and used cached Mathlib dependencies.
+The axiom audit for twelve declarations returned only
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+Lean's \lean{leanchecker} replayed the 26 local modules against their
+compiled imports. The formalization does not check the cited literature
+as a whole or the published logarithmic improvement.
+
+\paragraph{Reproduction.}
+From the \href{\repo/tree/main/lean}{\lean{lean/} directory}, run
+\begin{center}
+\texttt{python verify.py -{}-cache -{}-replay}
+\end{center}
+This checks the upstream source hashes, builds the project, prints
+the types and axiom lists, and replays the local modules. The option
+\texttt{-{}-conditional} limits the check to the reduction from \ABC.
+
+\paragraph{Provenance.}
+The human contributor posed the research task and directed the
+investigation. OpenAI's ChatGPT and Codex agents carried out the
+mathematical development, literature search, drafting and Lean work.
+This unsigned research manuscript is distributed on GitHub and has
+not undergone peer review.
+
+\input{references}
+\end{document}

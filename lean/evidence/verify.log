@@ -1,0 +1,137 @@
+Verified 506 Git blobs against the bundled list for openai/math 0a7d702ba75db81ba09de7600adeefcd637588c1
+Local Lean files: 26   Source scan passed (supplementary only).
++ lake env lean --version
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
++ lake exe cache get Mathlib.Algebra.BigOperators.Associated Mathlib.Algebra.BigOperators.Expect Mathlib.Algebra.BigOperators.Field Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.B
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+No files to download
+Already decompressed 4052 file(s)
++ lake build Sharp
+Build completed successfully (4600 jobs).
++ lake env lean AuditConditional.lean
+Sharp.ABC : Prop
+def Sharp.ABC : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∃ K,
+      0 < K ∧
+        ∀ (a b c : ℕ), 0 < a → 0 < b → 0 < c → a + b = c → a.Coprime b → ↑c ≤ K * ↑(Sharp.rad (a * b * c)) ^ (1 + ε)
+Sharp.from_marked (m : ℕ) (hm : 4 ≤ m) (h : Sharp.Marked m) : Sharp.exponent m = Sharp.target m
+Sharp.elementary_from_abc (h : Sharp.ABC) (m : ℕ) (hm : 4 ≤ m) :
+  sInf
+      {r |
+        0 < r ∧
+          r < 1 ∧
+            ∃ B,
+              0 < B ∧
+                {p |
+                    0 < p.1 ∧
+                      0 < p.2 ∧
+                        (∀ i < m, ∀ (q : ℕ), Nat.Prime q → q ∣ p.1 + i * p.2 → q ^ 2 ∣ p.1 + i * p.2) ∧
+                          ↑p.2 ≤ B * ↑p.1 ^ r}.Infinite} =
+    (2 * ↑m - 4) / (2 * ↑m - 3)
+Sharp.from_abc (h : Sharp.ABC) (m : ℕ) (hm : 4 ≤ m) : Sharp.exponent m = Sharp.target m
+Sharp.four_from_abc (h : Sharp.ABC) : Sharp.exponent 4 = 4 / 5
+Sharp.pattern_from_abc (H : Sharp.ABC) (S : Finset ℕ) (hm : 4 ≤ S.card) (h0 : 0 ∈ S) :
+  Sharp.shapeExponent S = Sharp.target S.card
+Sharp.near_optimal (m : ℕ) (hm : 4 ≤ m) (H : Sharp.Marked m) (N d : ℕ → ℕ)
+  (hN : Filter.Tendsto N Filter.atTop Filter.atTop) (hd : ∀ (i : ℕ), 0 < d i) (hp : ∀ (i : ℕ), Sharp.AP m (N i) (d i))
+  (ho : Filter.Tendsto (fun i => Real.log ↑(d i) / Real.log ↑(N i)) Filter.atTop (nhds (Sharp.target m))) :
+  Filter.Tendsto (fun i => Real.log ↑((N i).gcd (d i)) / Real.log ↑(N i)) Filter.atTop (nhds (Sharp.target m))
+'Sharp.uv_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.uv_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.abc_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.marked_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.rad_block_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.from_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.from_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.rates_from_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.four_from_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.elementary_from_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.pattern_from_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.near_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: all 15 checked declarations use only the expected Lean axioms.
++ lake env lean Audit.lean
+Sharp.elementary (m : ℕ) (hm : 4 ≤ m) :
+  sInf
+      {r |
+        0 < r ∧
+          r < 1 ∧
+            ∃ B,
+              0 < B ∧
+                {p |
+                    0 < p.1 ∧
+                      0 < p.2 ∧
+                        (∀ i < m, ∀ (q : ℕ), Nat.Prime q → q ∣ p.1 + i * p.2 → q ^ 2 ∣ p.1 + i * p.2) ∧
+                          ↑p.2 ≤ B * ↑p.1 ^ r}.Infinite} =
+    (2 * ↑m - 4) / (2 * ↑m - 3)
+Sharp.exact_exponent (m : ℕ) (hm : 4 ≤ m) : Sharp.exponent m = (2 * ↑m - 4) / (2 * ↑m - 3)
+Sharp.exact_rates (m : ℕ) (hm : 4 ≤ m) :
+  (∀ (δ : ℝ), 0 < δ → ∃ T, ∀ (N d : ℕ), T < N → 0 < d → Sharp.AP m N d → ↑N ^ (Sharp.target m - δ) ≤ ↑d) ∧
+    Sharp.Admissible m (Sharp.target m)
+Sharp.four_terms : Sharp.exponent 4 = 4 / 5
+Sharp.exact_pattern (S : Finset ℕ) (hm : 4 ≤ S.card) (h0 : 0 ∈ S) :
+  Sharp.shapeExponent S = (2 * ↑S.card - 4) / (2 * ↑S.card - 3)
+Sharp.exact_near (m : ℕ) (hm : 4 ≤ m) (N d : ℕ → ℕ) (hN : Filter.Tendsto N Filter.atTop Filter.atTop)
+  (hd : ∀ (i : ℕ), 0 < d i) (hp : ∀ (i : ℕ), Sharp.AP m (N i) (d i))
+  (ho : Filter.Tendsto (fun i => Real.log ↑(d i) / Real.log ↑(N i)) Filter.atTop (nhds (Sharp.target m))) :
+  Filter.Tendsto (fun i => Real.log ↑((N i).gcd (d i)) / Real.log ↑(N i)) Filter.atTop (nhds (Sharp.target m))
+Sharp.exact_pattern_spacing (S : Finset ℕ) (hm : 4 ≤ S.card) (δ : ℝ) (hδ : 0 < δ) :
+  ∃ C,
+    ∀ (N d : ℕ),
+      0 < N →
+        0 < d →
+          d ≤ N →
+            Sharp.Pattern S N d →
+              (2 * ↑S.card - 4 - δ) * Real.log ↑N ≤ 4 * Real.log ↑d + (2 * ↑S.card - 7) * Real.log ↑(N.gcd d) + C
+Sharp.exact_pattern_near (S : Finset ℕ) (hm : 4 ≤ S.card) (N d : ℕ → ℕ)
+  (hN : Filter.Tendsto N Filter.atTop Filter.atTop) (hd : ∀ (i : ℕ), 0 < d i)
+  (hp : ∀ (i : ℕ), Sharp.Pattern S (N i) (d i))
+  (ho : Filter.Tendsto (fun i => Real.log ↑(d i) / Real.log ↑(N i)) Filter.atTop (nhds (Sharp.target S.card))) :
+  Filter.Tendsto (fun i => Real.log ↑((N i).gcd (d i)) / Real.log ↑(N i)) Filter.atTop (nhds (Sharp.target S.card))
+'Sharp.abc_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.marked_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.four_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_chan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.elementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_pattern_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.exact_pattern_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: all 12 checked declarations use only the expected Lean axioms.
++ lake env leanchecker -v Sharp
+replaying Sharp
+replaying Sharp.UVFacts
+replaying Sharp.UV
+replaying Sharp.Spacing
+replaying Sharp.ShapeRad
+replaying Sharp.ShapePell
+replaying Sharp.ShapeLower
+replaying Sharp.ShapeLimit
+replaying Sharp.ShapeHeight
+replaying Sharp.Shape
+replaying Sharp.Rad
+replaying Sharp.PolyHomo
+replaying Sharp.PolyDegree
+replaying Sharp.Poly
+replaying Sharp.Pell
+replaying Sharp.Patterns
+replaying Sharp.Near
+replaying Sharp.MarkedABC
+replaying Sharp.Lower
+replaying Sharp.Limit
+replaying Sharp.Infinite
+replaying Sharp.Conditional
+replaying Sharp.Bridge
+replaying Sharp.Base
+replaying Sharp.Admissible
+replaying Sharp.ABCAux
+PASS: replayed 26 local modules with Lean's kernel.
+PASS: complete theorem, with upstream ABC

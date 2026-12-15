@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+lean/OAI/** -text linguist-vendored
+lean/LICENSE-OAI -text
+lean/evidence/** text eol=lf linguist-generated
+lean/upstream-blobs.json text eol=lf linguist-generated
